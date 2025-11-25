@@ -20,14 +20,41 @@ function hideLoading() {
     document.getElementById('loading').style.display = 'none';
 }
 
+// Lưu timeout ID để có thể clear khi cần
+let notificationTimeout = null;
+
 function showNotification(message, type = 'info') {
     const notification = document.getElementById('notification');
+    if (!notification) return;
+    
+    // Clear timeout cũ nếu có
+    if (notificationTimeout) {
+        clearTimeout(notificationTimeout);
+        notificationTimeout = null;
+    }
+    
     notification.textContent = message;
     notification.className = `notification ${type} show`;
     
-    setTimeout(() => {
-        notification.classList.remove('show');
+    // Tự động ẩn sau 3 giây
+    notificationTimeout = setTimeout(() => {
+        hideNotification();
     }, 3000);
+}
+
+function hideNotification() {
+    const notification = document.getElementById('notification');
+    if (notification) {
+        notification.classList.remove('show');
+        notification.textContent = '';
+        notification.className = 'notification';
+    }
+    
+    // Clear timeout nếu có
+    if (notificationTimeout) {
+        clearTimeout(notificationTimeout);
+        notificationTimeout = null;
+    }
 }
 
 function showPageLoading() {

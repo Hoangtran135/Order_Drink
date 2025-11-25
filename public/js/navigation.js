@@ -1,6 +1,9 @@
 function navigateToPage(pageName) {
     console.log('Navigating to page:', pageName, 'Current page:', currentPage);
     
+    // Ẩn thông báo khi chuyển trang
+    hideNotification();
+    
     if (currentPage === pageName) {
         console.log('Already on page:', pageName);
         return;

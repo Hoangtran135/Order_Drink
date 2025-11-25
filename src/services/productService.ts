@@ -65,12 +65,30 @@ async function mapDrinkToProduct(drink: DrinkProduct): Promise<ProductResponse> 
   const categories = await getCategories();
   const category = categories.get(drink.category_id);
   
+  // Xử lý đường dẫn ảnh - đảm bảo luôn có giá trị hợp lệ
+  let imagePath = '';
+  if (drink.image_name && drink.image_name.trim() !== '') {
+    // Loại bỏ khoảng trắng và đảm bảo đường dẫn đúng format
+    const imageName = drink.image_name.trim();
+    // Nếu đã có /images/ thì giữ nguyên, nếu không thì thêm vào
+    if (imageName.startsWith('/images/')) {
+      imagePath = imageName;
+    } else if (imageName.startsWith('images/')) {
+      imagePath = '/' + imageName;
+    } else {
+      imagePath = `/images/${imageName}`;
+    }
+  } else {
+    // Fallback nếu không có ảnh - có thể dùng ảnh mặc định hoặc để rỗng
+    imagePath = ''; // Frontend sẽ xử lý fallback
+  }
+  
   return {
     id: drink.id,
     name: drink.title,
     description: drink.description,
     price: drink.price,
-    image: `/images/${drink.image_name}`, // Đường dẫn ảnh từ thư mục images
+    image: imagePath, // Đường dẫn ảnh từ thư mục images
     category: category?.title || 'Khác',
     categoryId: drink.category_id,
     available: drink.active === 'Yes',

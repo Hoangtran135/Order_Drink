@@ -5,19 +5,36 @@ function formatPrice(price) {
 function createProductImageHtml(product, fallbackClass = 'product-image-fallback', fallbackIcon = 'fas fa-coffee') {
     if (!product) return '';
     
-    const imageUrl = product.image || '';
+    let imageUrl = product.image || '';
     const altText = product.name || 'Sản phẩm';
     
+    // Đảm bảo đường dẫn ảnh đầy đủ và hợp lệ
     if (imageUrl) {
+        // Loại bỏ khoảng trắng
+        imageUrl = imageUrl.trim();
+        
+        // Nếu không bắt đầu bằng /images/, thêm vào
+        if (imageUrl && !imageUrl.startsWith('/images/') && !imageUrl.startsWith('http')) {
+            // Nếu chỉ có tên file, thêm /images/
+            if (!imageUrl.includes('/')) {
+                imageUrl = `/images/${imageUrl}`;
+            } else if (imageUrl.startsWith('images/')) {
+                imageUrl = `/${imageUrl}`;
+            }
+        }
+        
+        // Tạo HTML với error handling tốt hơn
         return `
             <img src="${imageUrl}" alt="${altText}" 
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                 loading="lazy">
+                 onerror="this.onerror=null; this.style.display='none'; const fallback = this.nextElementSibling; if(fallback) fallback.style.display='flex';"
+                 loading="lazy"
+                 style="width: 100%; height: 100%; object-fit: cover;">
             <div class="${fallbackClass}" style="display: none;">
                 <i class="${fallbackIcon}"></i>
             </div>
         `;
     } else {
+        // Không có ảnh, hiển thị fallback ngay
         return `
             <div class="${fallbackClass}">
                 <i class="${fallbackIcon}"></i>

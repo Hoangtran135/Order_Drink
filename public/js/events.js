@@ -1,6 +1,16 @@
 function setupEventListeners() {
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
     const nav = document.getElementById('nav');
+    const logo = document.querySelector('.logo');
+    
+    if (logo) {
+        logo.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            navigateToPage('home');
+        });
+        logo.style.cursor = 'pointer';
+    }
     
     if (mobileMenuToggle && nav) {
         mobileMenuToggle.addEventListener('click', () => {
@@ -29,26 +39,6 @@ function setupEventListeners() {
             }
         });
     }
-
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const page = link.dataset.page;
-            if (page) {
-                navigateToPage(page);
-            }
-        });
-    });
-    
-    document.querySelectorAll('.dropdown-item').forEach(item => {
-        item.addEventListener('click', (e) => {
-            e.preventDefault();
-            const page = item.dataset.page;
-            if (page) {
-                navigateToPage(page);
-            }
-        });
-    });
 
     document.querySelectorAll('[data-page="login"]').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -208,8 +198,43 @@ function setupEventListeners() {
 }
 
 document.addEventListener('click', (e) => {
+    const isInHeader = e.target.closest('header') || 
+                       e.target.closest('.nav') || 
+                       e.target.closest('.nav-dropdown') ||
+                       e.target.closest('.logo');
+    
+    if (isInHeader) {
+        const navElement = e.target.closest('.nav-link[data-page]') || 
+                           e.target.closest('.dropdown-item[data-page]') ||
+                           e.target.closest('button[data-page]') ||
+                           (e.target.matches('.nav-link[data-page]') ? e.target : null) ||
+                           (e.target.matches('.dropdown-item[data-page]') ? e.target : null) ||
+                           (e.target.matches('button[data-page]') ? e.target : null);
+        
+        if (navElement && !e.defaultPrevented) {
+            const isNavLink = navElement.classList.contains('nav-link') || 
+                              navElement.classList.contains('dropdown-item') ||
+                              (navElement.tagName === 'BUTTON' && navElement.hasAttribute('data-page'));
+            
+            if (isNavLink) {
+                const page = navElement.dataset.page;
+                if (page) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigateToPage(page);
+                    return;
+                }
+            }
+        }
+        
+        if (e.target.closest('.logo')) {
+            return;
+        }
+    }
+    
     if (e.target.id === 'checkout-btn' || e.target.closest('#checkout-btn')) {
         e.preventDefault();
+        e.stopPropagation();
         const btn = e.target.closest('#checkout-btn') || e.target;
         if (!currentUser) {
             showNotification('Vui lòng đăng nhập để thanh toán', 'error');
@@ -224,6 +249,7 @@ document.addEventListener('click', (e) => {
         
         loadCheckoutPage();
         navigateToPage('checkout');
+        return;
     }
     
     if (e.target.classList.contains('btn-add-cart') || e.target.closest('.btn-add-cart')) {
@@ -234,6 +260,7 @@ document.addEventListener('click', (e) => {
         if (productId && !isNaN(productId)) {
             addToCart(productId);
         }
+        return;
     }
     
     if (e.target.classList.contains('btn-add-favorite') || e.target.closest('.btn-add-favorite')) {
@@ -244,6 +271,7 @@ document.addEventListener('click', (e) => {
         if (productId && !isNaN(productId)) {
             addToFavorites(productId);
         }
+        return;
     }
     
     if (e.target.classList.contains('btn-remove-favorite') || e.target.closest('.btn-remove-favorite')) {
@@ -254,6 +282,7 @@ document.addEventListener('click', (e) => {
         if (productId && !isNaN(productId)) {
             removeFromFavorites(productId);
         }
+        return;
     }
     
     if (e.target.closest('.product-card')) {
@@ -264,24 +293,23 @@ document.addEventListener('click', (e) => {
                 viewProductDetails(productId);
             }
         }
-    }
-    
-    if (e.target.matches('[data-page]') && !e.target.closest('.dropdown-menu')) {
-        const page = e.target.dataset.page;
-        if (page && !e.defaultPrevented) {
-            e.preventDefault();
-            navigateToPage(page);
-        }
+        return;
     }
     
     if (e.target.classList.contains('terms-link') || e.target.closest('.terms-link')) {
         e.preventDefault();
+        e.stopPropagation();
         showNotification('Điều khoản sử dụng đang được cập nhật', 'info');
+        return;
     }
     
-    if (e.target.textContent && e.target.textContent.includes('Quay lại trang chủ')) {
+    if ((e.target.tagName === 'A' || e.target.tagName === 'BUTTON') && 
+        e.target.textContent && 
+        e.target.textContent.trim().includes('Quay lại trang chủ')) {
         e.preventDefault();
+        e.stopPropagation();
         navigateToPage('home');
+        return;
     }
 });
 
